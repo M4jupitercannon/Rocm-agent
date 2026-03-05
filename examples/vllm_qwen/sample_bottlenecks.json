@@ -1,0 +1,126 @@
+[
+  {
+    "name": "aten::mm",
+    "count": 896,
+    "total_dur_ms": 245.3,
+    "cuda_time_percent": 42.1,
+    "optimization_strategy": "aiter_gemm_candidate",
+    "phase": "decode",
+    "categories": "GEMM",
+    "top_shapes": [
+      {
+        "input_dims": "[[1, 4096], [4096, 11008]]",
+        "gflops": 90.2,
+        "data_moved_mb": 62.4,
+        "flops_per_byte": 1443.6,
+        "tflops_per_s": 325.0,
+        "tb_per_s": 0.225,
+        "pct_of_total": 28.5,
+        "roofline_efficiency_pct": 45.9,
+        "bound": "compute"
+      },
+      {
+        "input_dims": "[[1, 4096], [4096, 4096]]",
+        "gflops": 33.6,
+        "data_moved_mb": 33.6,
+        "flops_per_byte": 1000.0,
+        "tflops_per_s": 280.0,
+        "tb_per_s": 0.28,
+        "pct_of_total": 13.6,
+        "roofline_efficiency_pct": 39.5,
+        "bound": "compute"
+      }
+    ]
+  },
+  {
+    "name": "aten::addmm",
+    "count": 128,
+    "total_dur_ms": 45.2,
+    "cuda_time_percent": 7.8,
+    "optimization_strategy": "skip",
+    "phase": "decode",
+    "categories": "GEMM",
+    "top_shapes": [
+      {
+        "input_dims": "[[1, 4096], [4096, 4096]]",
+        "gflops": 33.6,
+        "data_moved_mb": 33.6,
+        "flops_per_byte": 1000.0,
+        "tflops_per_s": 590.0,
+        "tb_per_s": 0.59,
+        "pct_of_total": 7.8,
+        "roofline_efficiency_pct": 83.3,
+        "bound": "compute"
+      }
+    ]
+  },
+  {
+    "name": "aten::_scaled_dot_product_flash_attention",
+    "count": 128,
+    "total_dur_ms": 98.7,
+    "cuda_time_percent": 16.9,
+    "optimization_strategy": "aiter_available",
+    "phase": "decode",
+    "categories": "SDPA_fwd",
+    "top_shapes": [
+      {
+        "input_dims": "[[1, 32, 128, 128], [1, 32, 128, 128], [1, 32, 128, 128]]",
+        "gflops": 33.6,
+        "data_moved_mb": 25.2,
+        "flops_per_byte": 1333.3,
+        "tflops_per_s": 120.0,
+        "tb_per_s": 0.09,
+        "roofline_efficiency_pct": 16.9,
+        "bound": "compute"
+      }
+    ]
+  },
+  {
+    "name": "rmsnorm",
+    "count": 256,
+    "total_dur_ms": 28.4,
+    "cuda_time_percent": 4.9,
+    "optimization_strategy": "aiter_available",
+    "phase": "decode",
+    "categories": "Normalization",
+    "top_shapes": [
+      {
+        "input_dims": "[[1, 128, 4096]]",
+        "gflops": 0.0,
+        "data_moved_mb": 2.1,
+        "flops_per_byte": 0.0,
+        "tflops_per_s": 0.0,
+        "tb_per_s": 2.8,
+        "roofline_efficiency_pct": 52.8,
+        "bound": "memory"
+      }
+    ]
+  },
+  {
+    "name": "aten::silu",
+    "count": 128,
+    "total_dur_ms": 12.1,
+    "cuda_time_percent": 2.1,
+    "optimization_strategy": "fusion_candidate",
+    "phase": "decode",
+    "categories": "Activation"
+  },
+  {
+    "name": "aten::mul",
+    "count": 384,
+    "total_dur_ms": 9.8,
+    "cuda_time_percent": 1.7,
+    "optimization_strategy": "fusion_candidate",
+    "phase": "decode",
+    "categories": "Elementwise"
+  },
+  {
+    "name": "aten::add",
+    "count": 256,
+    "total_dur_ms": 8.2,
+    "cuda_time_percent": 1.4,
+    "optimization_strategy": "fusion_candidate",
+    "phase": "decode",
+    "categories": "Elementwise"
+  }
+]

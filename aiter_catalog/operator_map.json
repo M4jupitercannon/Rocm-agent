@@ -1,0 +1,236 @@
+{
+  "operators": {
+    "RMSNorm": {
+      "aiter_fn": "aiter.rmsnorm2d_fwd",
+      "import": "from aiter import rmsnorm2d_fwd",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_RMSNORM",
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Normalization",
+      "description": "Root-mean-square normalization optimized for ROCm via CK",
+      "pytorch_equivalents": ["torch.nn.RMSNorm", "vllm.model_executor.layers.layernorm.RMSNorm"],
+      "trace_names": ["aten::_native_batch_norm_legit", "rmsnorm", "rms_norm"],
+      "expected_speedup": "1.2-2.0x"
+    },
+    "LayerNorm": {
+      "aiter_fn": "aiter.layernorm2d_fwd",
+      "import": "from aiter import layernorm2d_fwd",
+      "vllm_flag": null,
+      "supported_dtypes": ["bf16", "fp16", "fp32"],
+      "category": "Normalization",
+      "description": "Layer normalization with optional bias, CK backend",
+      "pytorch_equivalents": ["torch.nn.LayerNorm", "torch.nn.functional.layer_norm"],
+      "trace_names": ["aten::layer_norm", "aten::native_layer_norm"],
+      "expected_speedup": "1.2-1.8x"
+    },
+    "ResidualLayerNorm": {
+      "aiter_fn": "aiter.layernorm2d_fwd_with_add",
+      "import": "from aiter import layernorm2d_fwd_with_add",
+      "vllm_flag": null,
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Fusion",
+      "description": "Fused residual add + layer normalization (single memory pass)",
+      "fuses": ["add", "layer_norm"],
+      "trace_names": ["aten::add", "aten::layer_norm"],
+      "expected_speedup": "1.3-2.0x"
+    },
+    "FlashAttention": {
+      "aiter_fn": "aiter.flash_attn_func",
+      "import": "from aiter import flash_attn_func",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_MHA",
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Attention",
+      "description": "Flash Attention v2/v3 optimized for ROCm with CK and ASM backends",
+      "pytorch_equivalents": ["torch.nn.functional.scaled_dot_product_attention"],
+      "trace_names": ["aten::_scaled_dot_product_flash_attention", "aten::scaled_dot_product_attention"],
+      "expected_speedup": "1.3-2.5x"
+    },
+    "FMHA_v3": {
+      "aiter_fn": "aiter.fmha_v3_fwd",
+      "import": "from aiter import fmha_v3_fwd",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_MHA",
+      "supported_dtypes": ["bf16", "fp16", "fp8"],
+      "category": "Attention",
+      "description": "FMHA v3 forward pass with advanced attention features",
+      "trace_names": ["aiter::wrapper_fmha_v3_fwd"],
+      "expected_speedup": "1.5-3.0x"
+    },
+    "UnifiedAttention": {
+      "aiter_fn": null,
+      "import": null,
+      "vllm_flag": "VLLM_ROCM_USE_AITER_UNIFIED_ATTENTION",
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Attention",
+      "description": "AITER unified attention (prefill+decode) for vLLM only",
+      "trace_names": [],
+      "expected_speedup": "1.2-2.0x"
+    },
+    "PagedAttention": {
+      "aiter_fn": null,
+      "import": null,
+      "vllm_flag": "VLLM_ROCM_USE_AITER_MHA",
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Attention",
+      "description": "Paged attention for KV cache with AITER backend",
+      "trace_names": ["paged_attention"],
+      "expected_speedup": "1.2-1.8x"
+    },
+    "FusedMoE": {
+      "aiter_fn": "aiter.fmoe_g1u1",
+      "import": "from aiter import fmoe_g1u1",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_MOE",
+      "supported_dtypes": ["bf16", "fp16", "fp8"],
+      "category": "MoE",
+      "description": "Fused mixture-of-experts: routing + expert GEMM in one kernel (1-stage and 2-stage)",
+      "pytorch_equivalents": [],
+      "trace_names": ["fused_moe", "moe"],
+      "expected_speedup": "1.5-3.0x"
+    },
+    "FusedMoE_A16W4": {
+      "aiter_fn": null,
+      "import": null,
+      "vllm_flag": "VLLM_ROCM_USE_AITER_FUSED_MOE_A16W4",
+      "supported_dtypes": ["fp16_w4"],
+      "category": "MoE",
+      "description": "Fused MoE with A16W4 quantization for vLLM",
+      "trace_names": [],
+      "expected_speedup": "2.0-4.0x"
+    },
+    "RoPE": {
+      "aiter_fn": "aiter.rope_fwd",
+      "import": "from aiter import rope_fwd",
+      "vllm_flag": null,
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "PositionEncoding",
+      "description": "Rotary position embedding forward pass",
+      "pytorch_equivalents": [],
+      "trace_names": ["rope", "rotary_emb"],
+      "expected_speedup": "1.2-1.5x"
+    },
+    "FusedQKNormRoPECacheQuant": {
+      "aiter_fn": "aiter.fused_qk_rope_concat_and_cache_mla",
+      "import": "from aiter import fused_qk_rope_concat_and_cache_mla",
+      "vllm_flag": null,
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Fusion",
+      "description": "Fused QK norm + RoPE + KV cache + quantization (single kernel)",
+      "fuses": ["qk_norm", "rope", "kv_cache", "quantize"],
+      "trace_names": [],
+      "expected_speedup": "1.5-2.5x"
+    },
+    "GEMM_A16W16": {
+      "aiter_fn": "aiter.gemm_a16w16",
+      "import": "from aiter import gemm_a16w16",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_LINEAR",
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "GEMM",
+      "description": "BF16/FP16 GEMM via CK — try when rocBLAS roofline efficiency is below threshold",
+      "pytorch_equivalents": ["torch.mm", "torch.matmul", "torch.nn.functional.linear"],
+      "trace_names": ["aten::mm", "aten::addmm", "aten::bmm"],
+      "expected_speedup": "1.0-1.2x",
+      "efficiency_thresholds": {"compute_bound_pct": 80, "memory_bound_pct": 70},
+      "benchmark_before_adopt": true
+    },
+    "GEMM_A8W8": {
+      "aiter_fn": "aiter.gemm_a8w8",
+      "import": "from aiter import gemm_a8w8",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_LINEAR",
+      "supported_dtypes": ["int8"],
+      "category": "GEMM",
+      "description": "INT8 quantized GEMM for inference acceleration",
+      "trace_names": ["aten::mm"],
+      "expected_speedup": "1.5-2.5x",
+      "efficiency_thresholds": {"compute_bound_pct": 80, "memory_bound_pct": 70},
+      "benchmark_before_adopt": true
+    },
+    "GEMM_A4W4": {
+      "aiter_fn": "aiter.gemm_a4w4",
+      "import": "from aiter import gemm_a4w4",
+      "vllm_flag": "VLLM_ROCM_USE_AITER_LINEAR",
+      "supported_dtypes": ["int4"],
+      "category": "GEMM",
+      "description": "INT4 quantized GEMM for aggressive quantization",
+      "trace_names": ["aten::mm"],
+      "expected_speedup": "2.0-4.0x",
+      "efficiency_thresholds": {"compute_bound_pct": 80, "memory_bound_pct": 70},
+      "benchmark_before_adopt": true
+    },
+    "FP8BatchedMatmul": {
+      "aiter_fn": null,
+      "import": null,
+      "vllm_flag": "VLLM_ROCM_USE_AITER_FP8BMM",
+      "supported_dtypes": ["fp8"],
+      "category": "GEMM",
+      "description": "FP8 batched matrix multiplication for vLLM",
+      "trace_names": ["aten::bmm"],
+      "expected_speedup": "1.5-2.5x"
+    },
+    "MLA": {
+      "aiter_fn": null,
+      "import": null,
+      "vllm_flag": "VLLM_ROCM_USE_AITER_MLA",
+      "supported_dtypes": ["bf16", "fp16"],
+      "category": "Attention",
+      "description": "Multi-head Latent Attention (DeepSeek-V3/R1) with AITER backend",
+      "trace_names": [],
+      "expected_speedup": "1.5-2.5x"
+    }
+  },
+  "fusion_patterns": {
+    "ResidualNorm": {
+      "components": ["aten::add", "rmsnorm|layer_norm"],
+      "aiter_fn": "aiter.layernorm2d_fwd_with_add",
+      "description": "Fuse residual addition with normalization"
+    },
+    "QKNormRoPECache": {
+      "components": ["qk_norm", "rope", "kv_cache_store"],
+      "aiter_fn": "aiter.fused_qk_rope_concat_and_cache_mla",
+      "description": "Fuse QK normalization, rotary embeddings, and KV cache write"
+    },
+    "SwiGLU": {
+      "components": ["silu|silu_and_mul", "mul"],
+      "aiter_fn": "aiter.silu_and_mul",
+      "triton_template": "swiglu_triton.py",
+      "description": "Fuse SiLU activation with gating multiplication"
+    },
+    "GeGLU": {
+      "components": ["gelu|gelu_and_mul", "mul"],
+      "aiter_fn": "aiter.gelu_and_mul",
+      "triton_template": "geglu_triton.py",
+      "description": "Fuse GELU activation with gating multiplication"
+    },
+    "RoPEFusion": {
+      "components": ["rope|rotary", "aten::cat|aten::stack"],
+      "aiter_fn": "aiter.rope_fwd",
+      "description": "Fuse rotary position embedding components into single kernel"
+    },
+    "QKVProjection": {
+      "components": ["aten::mm", "aten::mm", "aten::mm"],
+      "aiter_fn": null,
+      "triton_template": "fused_qkv_proj.py",
+      "description": "Merge 3 separate Q/K/V linear projections into one fused GEMM"
+    },
+    "MLPBlock": {
+      "components": ["aten::mm", "silu|gelu", "aten::mul"],
+      "aiter_fn": null,
+      "triton_template": "fused_mlp.py",
+      "description": "Fuse gate_proj + activation + up_proj multiply"
+    },
+    "SoftmaxTopK": {
+      "components": ["aten::softmax", "aten::topk"],
+      "aiter_fn": null,
+      "triton_template": "fused_softmax_topk.py",
+      "description": "Fuse softmax + topk for MoE gating"
+    },
+    "ResidualRMSNormQuant": {
+      "components": ["aten::add", "rmsnorm", "quant|aten::_to_copy"],
+      "aiter_fn": "aiter.layernorm2d_fwd_with_add",
+      "description": "Fuse residual add + RMSNorm + FP8 quantization"
+    }
+  },
+  "vllm_env_master": {
+    "VLLM_ROCM_USE_AITER": {
+      "description": "Master switch for all AITER features in vLLM",
+      "default": "0"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rocm-agent"
+version = "0.1.0"
+description = "Two-tool optimization pipeline for AMD ROCm GPUs: Analyzer + Optimizer with AITER integration"
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "transformers",
+    "triton",
+    "accelerate",
+]
+
+[project.optional-dependencies]
+vllm = ["vllm"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["analyzer*", "optimizer*", "utils*", "aiter_catalog*"]
